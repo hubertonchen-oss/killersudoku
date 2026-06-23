@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>殺手數獨 · Killer Sudoku</title>
+  <meta name="description" content="網頁版殺手數獨：以籠子加總為線索的邏輯謎題，支援筆記、提示、計時與難度選擇。" />
+  <meta name="theme-color" content="#F2EEE4" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="wrap">
+    <!-- 頁首 -->
+    <header class="masthead">
+      <p class="eyebrow">邏輯謎題 · 加總為線索</p>
+      <h1 class="title">
+        殺手數獨
+        <span class="en">Killer Sudoku</span>
+      </h1>
+      <div class="rule"></div>
+    </header>
+
+    <!-- 工具列 -->
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="難度">
+        <button data-diff="easy" aria-pressed="false">簡單</button>
+        <button data-diff="medium" aria-pressed="true">中等</button>
+        <button data-diff="hard" aria-pressed="false">困難</button>
+      </div>
+      <button class="btn" id="newGame">新的一局</button>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="k">時間</span>
+          <span class="v" id="timer">00:00</span>
+        </div>
+        <div class="stat">
+          <span class="k">失誤</span>
+          <span class="v warn" id="mistakes">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 棋盤 + 控制 -->
+    <section class="play">
+      <div class="board-card">
+        <div class="board" id="board" role="grid" aria-label="殺手數獨棋盤"></div>
+      </div>
+
+      <div class="controls">
+        <div class="pad" id="pad" aria-label="數字鍵盤"></div>
+
+        <div class="actions">
+          <button class="action" id="undoBtn" aria-label="復原">
+            <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
+            復原
+          </button>
+          <button class="action" id="eraseBtn" aria-label="清除">
+            <svg viewBox="0 0 24 24"><path d="m5 16 4 4h9"/><path d="M14 5 5 14a2 2 0 0 0 0 3l2 2"/><path d="m9 9 8 8"/></svg>
+            清除
+          </button>
+          <button class="action" id="notesBtn" aria-pressed="false" aria-label="筆記模式">
+            <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            筆記 <span class="tag">N</span>
+          </button>
+          <button class="action" id="hintBtn" aria-label="提示">
+            <svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></svg>
+            提示 <span class="tag">H</span>
+          </button>
+          <button class="action" id="checkBtn" style="grid-column: span 2" aria-label="檢查">
+            <svg viewBox="0 0 24 24"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+            檢查目前盤面
+          </button>
+        </div>
+
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 玩法說明 -->
+    <details class="howto">
+      <summary>玩法說明</summary>
+      <p>殺手數獨結合了一般數獨與加總謎題：</p>
+      <ul>
+        <li>每一<strong>行</strong>、<strong>列</strong>、<strong>3×3 宮</strong>都要填入 1–9 且不重複。</li>
+        <li>虛線框起來的區域稱為<strong>籠子</strong>，左上角的數字是該籠子所有格子的<strong>加總</strong>。</li>
+        <li>同一個籠子裡的數字<strong>不可以重複</strong>。</li>
+        <li>違反規則的格子會以紅色標示，籠子加總超過或填錯時也會提醒，但不會直接告訴你答案。</li>
+      </ul>
+      <p>
+        操作：點選格子後用鍵盤 <kbd>1</kbd>–<kbd>9</kbd> 或下方鍵盤填入，
+        <kbd>0</kbd> / <kbd>Backspace</kbd> 清除，方向鍵移動，
+        <kbd>N</kbd> 切換筆記、<kbd>H</kbd> 取得提示。
+        進度會自動存在這個瀏覽器，下次開啟可接續。
+      </p>
+    </details>
+
+    <footer class="foot">
+      <p id="bestTimes"></p>
+      <p>純前端、無需後端。可直接部署到 GitHub Pages。</p>
+    </footer>
+  </main>
+
+  <!-- 勝利畫面 -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="modal">
+      <div class="crown">🏆</div>
+      <h2 id="winTitle">解開了！</h2>
+      <p id="finalDiff"></p>
+      <p class="big" id="finalTime">00:00</p>
+      <button class="btn" id="playAgain">再來一局</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
